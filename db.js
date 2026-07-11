@@ -6,13 +6,24 @@ import { createClient } from '@supabase/supabase-js';
 const CSV_PATH = path.resolve('corpus_test_CORREGIDO - corpus_test_CORREGIDO.csv');
 const CORPUS_JSON_PATH = path.resolve('corpus.json');
 
-if (!process.env.SUPABASE_URL || !process.env.SUPABASE_SERVICE_ROLE_KEY) {
+const SUPABASE_URL = (process.env.SUPABASE_URL || '').trim();
+const SUPABASE_SERVICE_ROLE_KEY = (process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim();
+
+if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY) {
   throw new Error('Faltan SUPABASE_URL y/o SUPABASE_SERVICE_ROLE_KEY en las variables de entorno. Revisa el archivo .env.');
 }
 
 // El backend usa la service_role key (acceso servidor-a-servidor, bypassa RLS).
 // Nunca exponer esta clave al cliente/frontend.
-const supabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY);
+const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
+
+// Los errores de PostgREST/supabase-js a veces traen `message` vacío pero
+// datos útiles en `details`/`hint`/`code`; se serializa completo para depurar.
+function describeError(error) {
+  if (!error) return 'error desconocido';
+  const { message, details, hint, code } = error;
+  return JSON.stringify({ message, details, hint, code });
+}
 
 // Setup: siembra datos iniciales desde los archivos locales si las tablas están vacías
 export async function initDatabase() {
@@ -23,7 +34,7 @@ export async function initDatabase() {
 async function seedCorpusIfEmpty() {
   const { count, error } = await supabase.from('recursos').select('*', { count: 'exact', head: true });
   if (error) {
-    console.error('[DB INIT] Error checking recursos:', error.message);
+    console.error('[DB INIT] Error checking recursos:', describeError(error));
     return;
   }
 
@@ -43,7 +54,7 @@ async function seedCorpusIfEmpty() {
       if (insertError) throw insertError;
       console.log(`[DB INIT] Migrated ${rows.length} resources from corpus.json to Supabase.`);
     } catch (err) {
-      console.error('[DB INIT] Error migrating corpus.json:', err.message);
+      console.error('[DB INIT] Error migrating corpus.json:', describeError(err));
     }
   }
 }
@@ -51,7 +62,7 @@ async function seedCorpusIfEmpty() {
 async function seedOracionesIfEmpty() {
   const { count, error } = await supabase.from('oraciones').select('*', { count: 'exact', head: true });
   if (error) {
-    console.error('[DB INIT] Error checking oraciones:', error.message);
+    console.error('[DB INIT] Error checking oraciones:', describeError(error));
     return;
   }
 
@@ -64,7 +75,7 @@ async function seedOracionesIfEmpty() {
       if (insertError) throw insertError;
       console.log(`[DB INIT] Ingested ${records.length} sentences from Collao CSV corpus to Supabase.`);
     } catch (err) {
-      console.error('[DB INIT] Error ingesting Collao CSV:', err.message);
+      console.error('[DB INIT] Error ingesting Collao CSV:', describeError(err));
     }
   }
 }
@@ -111,7 +122,7 @@ function parseCSV(csvText) {
 export async function getCorpus() {
   const { data, error } = await supabase.from('recursos').select('*');
   if (error) {
-    console.error('Error fetching resources:', error.message);
+    console.error('Error fetching resources:', describeError(error));
     return [];
   }
   return data;
@@ -129,7 +140,7 @@ export async function saveCorpus(data) {
 
   const { error } = await supabase.from('recursos').upsert(rows, { onConflict: 'id_tema' });
   if (error) {
-    console.error('Error saving resources:', error.message);
+    console.error('Error saving resources:', describeError(error));
     return false;
   }
   return true;
@@ -139,7 +150,7 @@ export async function saveCorpus(data) {
 export async function deleteResourceFromDB(idTema) {
   const { error } = await supabase.from('recursos').delete().eq('id_tema', idTema);
   if (error) {
-    console.error('Error deleting resource:', error.message);
+    console.error('Error deleting resource:', describeError(error));
     return false;
   }
   return true;
@@ -229,7 +240,7 @@ export async function getFewShotExamples() {
 
     return results.flatMap(r => r.data || []);
   } catch (err) {
-    console.error('Error fetching few shot examples:', err.message);
+    console.error('Error fetching few shot examples:', describeError(err));
     return [];
   }
 }
@@ -253,7 +264,7 @@ export async function findRelatedOraciones(vocabWords) {
         corpus.push(match);
       }
     } catch (err) {
-      console.error('Error finding related oraciones:', err.message);
+      console.error('Error finding related oraciones:', describeError(err));
     }
 
     if (corpus.length >= 3) break; // Limit to 3 dynamic sentences
@@ -278,7 +289,7 @@ export async function addFeedback(fb) {
   });
 
   if (error) {
-    console.error('Error adding feedback to Supabase:', error.message);
+    console.error('Error adding feedback to Supabase:', describeError(error));
     return false;
   }
   return true;
@@ -288,7 +299,7 @@ export async function addFeedback(fb) {
 export async function getFeedback() {
   const { data, error } = await supabase.from('feedback').select('*').order('id', { ascending: false });
   if (error) {
-    console.error('Error getting feedback:', error.message);
+    console.error('Error getting feedback:', describeError(error));
     return [];
   }
   return data;
@@ -298,7 +309,7 @@ export async function getFeedback() {
 export async function deleteFeedback(id) {
   const { error } = await supabase.from('feedback').delete().eq('id', id);
   if (error) {
-    console.error('Error deleting feedback:', error.message);
+    console.error('Error deleting feedback:', describeError(error));
     return false;
   }
   return true;
