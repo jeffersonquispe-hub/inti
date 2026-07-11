@@ -1,0 +1,126 @@
+[
+  {
+    "id_tema": "animales_granja",
+    "alias": [
+      "animales de la granja",
+      "animalitos de la granja",
+      "animales de granja",
+      "animalitos",
+      "granja"
+    ],
+    "vocabulario": [
+      {
+        "es": "Vaca",
+        "qu": "Waka"
+      },
+      {
+        "es": "Cerdo",
+        "qu": "Khuchi"
+      },
+      {
+        "es": "Oveja",
+        "qu": "Uwiha"
+      }
+    ],
+    "micro_recursos": [
+      {
+        "tipo": "frase",
+        "contenido": "Wakakuna q'achuta mikhunku",
+        "traduccion": "Las vacas comen pasto"
+      }
+    ],
+    "fuente": "AMLQ"
+  },
+  {
+    "id_tema": "partes_cuerpo",
+    "alias": [
+      "partes del cuerpo",
+      "cuerpo",
+      "mi cuerpo",
+      "partes de mi cuerpo"
+    ],
+    "vocabulario": [
+      {
+        "es": "Cabeza",
+        "qu": "Uma"
+      },
+      {
+        "es": "Mano",
+        "qu": "Maki"
+      },
+      {
+        "es": "Ojo",
+        "qu": "Ñawi"
+      }
+    ],
+    "micro_recursos": [
+      {
+        "tipo": "adivinanza",
+        "contenido": "Imasmari... Huk urqupim iskay qucha.",
+        "traduccion": "En una montaña, hay dos lagunas (los ojos)"
+      }
+    ],
+    "fuente": "Fuente X"
+  },
+  {
+    "id_tema": "instrumentos_andinos",
+    "alias": [
+      "instrumentos musicales andinos tradicionales",
+      "instrumentos tradicionales",
+      "instrumentos andinos",
+      "instrumentos musicales tradicionales",
+      "instrumentos"
+    ],
+    "vocabulario": [
+      {
+        "es": "Quena",
+        "qu": "Qina"
+      },
+      {
+        "es": "Zampoña",
+        "qu": "Siku"
+      },
+      {
+        "es": "Tambor",
+        "qu": "Wankar"
+      }
+    ],
+    "micro_recursos": [
+      {
+        "tipo": "frase",
+        "contenido": "Qinata sumaqta phukunku",
+        "traduccion": "Soplan la quena hermosamente"
+      }
+    ],
+    "fuente": "Ministerio de Educación"
+  },
+  {
+    "id_tema": "colores",
+    "alias": [
+      "colores en quechua",
+      "colores basicos"
+    ],
+    "fuente": "AMLQ",
+    "vocabulario": [
+      {
+        "es": "Rojo",
+        "qu": "Puka"
+      },
+      {
+        "es": "Azul",
+        "qu": "Anqas"
+      },
+      {
+        "es": "Amarillo",
+        "qu": "Q'illu"
+      }
+    ],
+    "micro_recursos": [
+      {
+        "tipo": "frase",
+        "contenido": "Puka t'ika sumaq",
+        "traduccion": "La flor roja es bella"
+      }
+    ]
+  }
+]

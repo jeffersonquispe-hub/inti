@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Inti - Asistente para Docentes Quechua-hablantes</title>
+  <!-- Google Fonts: Unbounded (geometric display, andino/tejido) & Karla (lectura cálida) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;900&family=Karla:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Marked Markdown Parser -->
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <link rel="stylesheet" href="index.css">
+</head>
+<body>
+  <div class="woven-band" aria-hidden="true"></div>
+
+  <div class="app-container">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="logo-area">
+        <div class="sun-mark" aria-hidden="true"></div>
+        <div class="logo-text">
+          <h1>INTI</h1>
+          <span>Yachachiy Yanapakuq</span>
+        </div>
+      </div>
+      
+      <!-- Nav Tabs -->
+      <nav class="nav-tabs">
+        <button class="tab-btn active" data-tab="chat">
+          <i data-lucide="message-square"></i> Chat con Inti
+        </button>
+        <button class="tab-btn" data-tab="corpus">
+          <i data-lucide="database"></i> Gestor de Corpus
+        </button>
+      </nav>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+      
+      <!-- CHAT TAB -->
+      <section id="tab-chat" class="tab-content active">
+        <div class="chat-layout">
+          <!-- Chat Messages Container -->
+          <div class="chat-messages-wrapper">
+            <div class="chat-messages" id="chat-messages-container">
+              <div class="message system">
+                <div class="message-bubble">
+                  ¡Allillanchu! Hola, soy Inti. Estoy aquí para proveerte de vocabulario y micro-recursos validados en quechua para tus clases de primaria. ¿Sobre qué tema te gustaría que busquemos hoy? Escribe en español o quechua.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick Suggestions Bar -->
+          <div class="suggestions-bar">
+            <button class="suggestion-chip" data-query="animales de la granja">
+              <i data-lucide="paw-print"></i> Animales de la Granja
+            </button>
+            <button class="suggestion-chip" data-query="partes del cuerpo">
+              <i data-lucide="user"></i> Partes del Cuerpo
+            </button>
+            <button class="suggestion-chip" data-query="instrumentos tradicionales">
+              <i data-lucide="music"></i> Instrumentos tradicionales
+            </button>
+          </div>
+
+          <!-- Chat Input Controls -->
+          <form class="chat-input-form" id="chat-form">
+            <div class="input-glow-wrapper">
+              <input type="text" id="chat-input" placeholder="Escribe tu mensaje en español o quechua (ej: animales de la granja, allillanchu)..." autocomplete="off">
+              <button type="submit" class="send-btn" id="send-button" aria-label="Enviar">
+                <i data-lucide="send"></i>
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Response Details Panel -->
+        <aside class="metrics-panel">
+          <div class="metrics-header">
+            <h3><i data-lucide="compass"></i> Esta respuesta</h3>
+          </div>
+          <div class="metrics-grid">
+            <div class="metric-card">
+              <span class="metric-label">Tiempo de respuesta</span>
+              <span class="metric-value" id="metric-latency">-- ms</span>
+            </div>
+            <div class="metric-card">
+              <span class="metric-label">Tono detectado</span>
+              <span class="metric-value" id="metric-sentiment">--</span>
+            </div>
+            <div class="metric-card">
+              <span class="metric-label">Tema</span>
+              <span class="metric-value" id="metric-topic">--</span>
+            </div>
+            <div class="metric-card">
+              <span class="metric-label">Corpus validado</span>
+              <span class="metric-value" id="metric-corpus">--</span>
+            </div>
+          </div>
+        </aside>
+      </section>
+
+      <!-- CORPUS TAB -->
+      <section id="tab-corpus" class="tab-content">
+        <div class="corpus-layout">
+          <div class="corpus-header">
+            <h2>Gestión del Corpus de Contenido</h2>
+            <div class="corpus-tabs">
+              <button class="subtab-btn active" data-subtab="resources">Temas del Corpus</button>
+              <button class="subtab-btn" data-subtab="feedbacks">Feedback de Docentes</button>
+            </div>
+          </div>
+
+          <!-- SUBTAB: Resources List -->
+          <div id="subtab-resources" class="subtab-content active">
+            <div class="search-and-actions">
+              <div class="input-search-wrapper">
+                <i data-lucide="search" class="search-icon"></i>
+                <input type="text" id="corpus-search-input" placeholder="Buscar por tema o alias...">
+              </div>
+              <button class="btn btn-primary" id="btn-add-resource" style="margin-left: 1rem; flex-shrink: 0;">
+                <i data-lucide="plus"></i> Nuevo Recurso
+              </button>
+            </div>
+            <div class="resources-grid" id="resources-container" style="margin-top: 1.5rem;">
+              <!-- Dynamically populated -->
+            </div>
+          </div>
+
+          <!-- SUBTAB: Feedback Log -->
+          <div id="subtab-feedbacks" class="subtab-content">
+            <div class="feedback-table-wrapper">
+              <table class="feedback-table">
+                <thead>
+                  <tr>
+                    <th>Fecha</th>
+                    <th>Mensaje Docente</th>
+                    <th>Respuesta IA</th>
+                    <th>Telemetría</th>
+                    <th>Corrección</th>
+                    <th>Comentarios</th>
+                    <th>Acción</th>
+                  </tr>
+                </thead>
+                <tbody id="feedback-table-body">
+                  <!-- Dynamically populated -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Resource Editor Modal -->
+        <div class="modal" id="resource-modal">
+          <div class="modal-content glass-card">
+            <div class="modal-header">
+              <h3 id="modal-title">Agregar Recurso al Corpus</h3>
+              <button class="close-modal" id="btn-close-modal"><i data-lucide="x"></i></button>
+            </div>
+            <form id="resource-form" class="modal-form">
+              <div class="form-group">
+                <label for="form-id-tema">ID Tema (Único, ej: animales_granja)</label>
+                <input type="text" id="form-id-tema" required placeholder="animales_granja">
+              </div>
+              <div class="form-group">
+                <label for="form-alias">Alias (Separados por comas)</label>
+                <input type="text" id="form-alias" placeholder="animales de la granja, animales, granja">
+              </div>
+              <div class="form-group">
+                <label for="form-fuente">Fuente de Validación</label>
+                <input type="text" id="form-fuente" required placeholder="AMLQ / Ministerio de Educación">
+              </div>
+              
+              <div class="form-group">
+                <label>Vocabulario (JSON Array)</label>
+                <div class="json-editor-desc">Ingresa un arreglo de objetos con formato <code>{"es": "...", "qu": "..."}</code></div>
+                <textarea id="form-vocabulario" rows="5" required placeholder='[&#10;  {"es": "Vaca", "qu": "Waka"}&#10;]'></textarea>
+              </div>
+
+              <div class="form-group">
+                <label>Micro Recursos (JSON Array)</label>
+                <div class="json-editor-desc">Ingresa un arreglo con formato <code>{"tipo": "frase|adivinanza", "contenido": "...", "traduccion": "..."}</code></div>
+                <textarea id="form-micro-recursos" rows="4" required placeholder='[&#10;  {"tipo": "frase", "contenido": "Wakakuna q&apos;achuta mikhunku", "traduccion": "Las vacas comen pasto"}&#10;]'></textarea>
+              </div>
+
+              <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" id="btn-cancel-modal">Cancelar</button>
+                <button type="submit" class="btn btn-primary">Guardar Recurso</button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <!-- Feedback Modal -->
+        <div class="modal" id="feedback-modal">
+          <div class="modal-content glass-card">
+            <div class="modal-header">
+              <h3>Reportar Error de IA / Enviar Feedback</h3>
+              <button class="close-modal" id="btn-close-fb-modal"><i data-lucide="x"></i></button>
+            </div>
+            <form id="feedback-form" class="modal-form">
+              <div style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.5rem;" id="fb-context-msg">
+                <!-- dynamically populated -->
+              </div>
+              
+              <div class="form-group">
+                <label for="form-fb-type">Tipo de Error</label>
+                <select id="form-fb-type" required>
+                  <option value="sentimiento_incorrecto">Sentimiento Incorrecto</option>
+                  <option value="tema_incorrecto">Tema Incorrecto</option>
+                  <option value="quechua_incorrecto">Quechua Incorrecto o Inadecuado</option>
+                  <option value="otro">Otro / General</option>
+                </select>
+              </div>
+              
+              <div class="form-group">
+                <label for="form-corrected-sentiment">Sentimiento Correcto</label>
+                <select id="form-corrected-sentiment">
+                  <option value="">-- Seleccionar --</option>
+                  <option value="positivo">positivo</option>
+                  <option value="neutro">neutro</option>
+                  <option value="negativo">negativo</option>
+                </select>
+              </div>
+              
+              <div class="form-group">
+                <label for="form-corrected-topic">Tema Correcto (Opcional)</label>
+                <input type="text" id="form-corrected-topic" placeholder="Ej: animales_granja">
+              </div>
+              
+              <div class="form-group">
+                <label for="form-fb-comment">Comentarios / Sugerencias de Corrección</label>
+                <textarea id="form-fb-comment" rows="3" placeholder="Escribe aquí tu comentario para ayudar a mejorar a Inti..."></textarea>
+              </div>
+
+              <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" id="btn-cancel-fb-modal">Cancelar</button>
+                <button type="submit" class="btn btn-primary">Enviar Reporte</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script src="index.js"></script>
+</body>
+</html>
